@@ -1,0 +1,313 @@
+@using ReservasFondoXYZ.Common.DTOs
+@model List<AlojamientoDto>
+@{
+    var fechaInicio = ViewBag.FechaInicio as DateTime?;
+    var fechaFin = ViewBag.FechaFin as DateTime?;
+    var personas = ViewBag.Personas as int?;
+    var sedeIdSeleccionado = ViewBag.SedeId as int?;
+    var sedes = ViewBag.Sedes as List<SedeDto> ?? new List<SedeDto>();
+
+    var sedeNombre = Model.Any() ? Model[0].SedeNombre : "Resultados";
+    ViewData["Title"] = $"Disponibilidad - {sedeNombre}";
+}
+
+<div class="container mt-4">
+    <!-- Formulario de búsqueda (igual que antes) -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4>Filtrar alojamientos</h4>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Buscar" id="searchForm">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha de llegada</label>
+                        <input type="date" name="fechaInicio" class="form-control" value="@(fechaInicio?.ToString("yyyy-MM-dd"))" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha de salida</label>
+                        <input type="date" name="fechaFin" class="form-control" value="@(fechaFin?.ToString("yyyy-MM-dd"))" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Nº Personas</label>
+                        <input type="number" name="personas" id="personasInput" class="form-control" min="1" value="@(personas)" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sede</label>
+                        <select name="sedeId" id="sedeSelect" class="form-select">
+                            <option value="">-- Todas las sedes --</option>
+                            @foreach (var sede in sedes)
+                            {
+                                <option value="@sede.Id" selected="@(sedeIdSeleccionado == sede.Id)">@sede.Nombre (@sede.Ciudad)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resultados: Cards horizontales -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var alojamiento in Model)
+            {
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="row g-0">
+                            <!-- Imagen (placeholder) -->
+                            <div class="col-md-4">
+                                <img src="https://picsum.photos/id/104/400/250" class="img-fluid rounded-start h-100 object-fit-cover" alt="@alojamiento.Nombre" style="object-fit: cover; height: 100%; min-height: 180px;">
+                            </div>
+                            <!-- Contenido -->
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <h5 class="card-title">@alojamiento.Nombre</h5>
+                                        <span class="badge bg-secondary">@alojamiento.SedeNombre</span>
+                                    </div>
+                                    <p class="card-text text-muted">@alojamiento.Descripcion</p>
+                                    <div class="row mt-2">
+                                        <div class="col-sm-4">
+                                            <i class="bi bi-people-fill"></i> <strong>Capacidad:</strong> @alojamiento.CapacidadMaxima personas
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <i class="bi bi-door-open-fill"></i> <strong>Habitaciones:</strong> @alojamiento.NumeroHabitaciones
+                                        </div>
+                                        <div class="col-sm-4">
+                                            @if (alojamiento.TieneCocina == true) { <i class="bi bi-egg-fried text-success">Cocina</i>  } else { <i class="bi bi-x-circle text-danger">Sin cocina </i> }
+                                            &nbsp;|&nbsp;
+                                            @if (alojamiento.TieneTV == true) { <i class="bi bi-tv-fill text-success">TV</i>} else { <i class="bi bi-x-circle text-danger">Sin TV</i> }
+                                            &nbsp;|&nbsp;
+                                            @if (alojamiento.TieneBañoPrivado == true) { <i class="bi bi-droplet-fill text-success">Baño privado</i> } else { <i class="bi bi-x-circle text-danger">Baño compartido</i> }
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-success btn-sm reservar-btn"
+                                                data-id="@alojamiento.Id"
+                                                data-nombre="@alojamiento.Nombre"
+                                                data-capacidad="@alojamiento.CapacidadMaxima"
+                                                data-habitaciones="@alojamiento.NumeroHabitaciones">
+                                            Ver precio
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (fechaInicio.HasValue && fechaFin.HasValue)
+    {
+        <div class="alert alert-warning">No hay alojamientos disponibles para los filtros seleccionados.</div>
+    }
+</div>
+
+<!-- Modal para reservar (idéntico al que tenías, pero incluyo por completitud) -->
+<div class="modal fade" id="reservaModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Reservar alojamiento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reservaForm" asp-action="Crear" asp-controller="Reservas" method="post">
+                    <input type="hidden" name="alojamientoId" id="modalAlojamientoId" />
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Fecha de Llegada</label>
+                            <input type="date" name="fechaInicio" id="modalFechaInicio" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Fecha de Salida</label>
+                            <input type="date" name="fechaFin" id="modalFechaFin" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Número de personas</label>
+                            <input type="number" name="personas" id="modalPersonas" class="form-control" min="1" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Habitaciones a utilizar</label>
+                            <input type="number" name="numHabitaciones" id="numHabitaciones" class="form-control" min="1" />
+                            <small id="maxHabitacionesMsg" class="text-muted"></small>
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="lavanderia" class="form-check-input" id="lavanderia" value="true" />
+                        <label class="form-check-label">Servicio de lavandería ($18.000)</label>
+                    </div>
+                    <div id="disponibilidadStatus" class="alert alert-secondary">Verificando disponibilidad...</div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Total a pagar</label>
+                        <input type="text" id="totalPagar" class="form-control" readonly style="background:#e9ecef; font-weight:bold;" />
+                    </div>
+                    <div class="alert alert-info" id="precioDetalle"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmarReservaBtn" disabled>Confirmar reserva</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // El script del modal y verificación de disponibilidad se mantiene EXACTAMENTE IGUAL
+        // que la última versión funcional que tenías. Solo asegúrate de que los selectores
+        // de elementos coincidan. Aquí copio la versión que ya funcionaba:
+
+        $(document).ready(function () {
+            let selectedAlojamientoId = 0;
+            let currentCapacidadMaxima = 0;
+            let currentMaxHabitaciones = 0;
+            let currentDisponible = false;
+
+            // Al hacer clic en botón "Ver precio"
+            $('.reservar-btn').click(function () {
+                const $btn = $(this);
+                selectedAlojamientoId = $btn.data('id');
+                currentCapacidadMaxima = $btn.data('capacidad');
+                currentMaxHabitaciones = $btn.data('habitaciones');
+
+                // Valores de búsqueda actuales (desde el formulario)
+                const fechaInicioVal = $('input[name="fechaInicio"]').val();
+                const fechaFinVal = $('input[name="fechaFin"]').val();
+                let personasVal = $('input[name="personas"]').val();
+                if (!personasVal) personasVal = 1;
+
+                $('#modalAlojamientoId').val(selectedAlojamientoId);
+                $('#modalFechaInicio').val(fechaInicioVal);
+                $('#modalFechaFin').val(fechaFinVal);
+                $('#modalPersonas').val(personasVal);
+                $('#numHabitaciones').val(1).attr('max', currentMaxHabitaciones);
+                $('#maxHabitacionesMsg').text(`Máximo ${currentMaxHabitaciones} habitaciones`);
+                $('#lavanderia').prop('checked', false);
+                $('#totalPagar').val('');
+                $('#precioDetalle').text('');
+                $('#disponibilidadStatus').removeClass('alert-success alert-danger').addClass('alert-secondary').text('Verificando disponibilidad...');
+                $('#confirmarReservaBtn').prop('disabled', true);
+
+                $('#reservaModal').modal('show');
+                verificarDisponibilidad();
+            });
+
+            function verificarDisponibilidad() {
+                const alojamientoId = selectedAlojamientoId;
+                const fechaInicio = $('#modalFechaInicio').val();
+                const fechaFin = $('#modalFechaFin').val();
+                let personas = parseInt($('#modalPersonas').val(), 10);
+
+                if (!fechaInicio || !fechaFin) {
+                    mostrarEstado(false, 'Complete las fechas.', false);
+                    return;
+                }
+                if (isNaN(personas) || personas < 1) {
+                    mostrarEstado(false, 'Número de personas inválido.', false);
+                    return;
+                }
+                if (personas > currentCapacidadMaxima) {
+                    mostrarEstado(false, `Máximo ${currentCapacidadMaxima} personas.`, false);
+                    return;
+                }
+                if (new Date(fechaInicio) >= new Date(fechaFin)) {
+                    mostrarEstado(false, 'La fecha de salida debe ser posterior.', false);
+                    return;
+                }
+
+                $.post('/Reservas/VerificarDisponibilidadIdAlojamiento', {
+                    idAlojamiento: alojamientoId,
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin,
+                    numeroPersonas: personas
+                }, function (response) {
+                    if (response.success) {
+                        if (response.disponibilidad === true) {
+                            mostrarEstado(true, '✓ Disponible para las fechas seleccionadas.', true);
+                            calcularPrecio();
+                        } else {
+                            let mensaje = '❌ No disponible. ';
+                            if (response.estado) mensaje += `Estado: ${response.estado}. `;
+                            if (response.ocupada && response.ocupada !== '0001-01-01T00:00:00')
+                                mensaje += `Ocupado hasta ${new Date(response.ocupada).toLocaleDateString()}.`;
+                            mostrarEstado(false, mensaje, false);
+                        }
+                    } else {
+                        mostrarEstado(false, 'Error: ' + (response.message || 'Error desconocido'), false);
+                    }
+                }).fail(() => mostrarEstado(false, 'Error de conexión.', false));
+            }
+
+            function mostrarEstado(disponible, mensaje, habilitarBoton) {
+                currentDisponible = disponible;
+                const statusDiv = $('#disponibilidadStatus');
+                statusDiv.removeClass('alert-secondary alert-success alert-warning alert-danger');
+                if (disponible) {
+                    statusDiv.addClass('alert-success').text(mensaje);
+                } else {
+                    statusDiv.addClass('alert-danger').text(mensaje);
+                }
+                $('#confirmarReservaBtn').prop('disabled', !disponible);
+                if (!disponible) {
+                    $('#totalPagar').val('');
+                    $('#precioDetalle').text('');
+                }
+            }
+
+            function calcularPrecio() {
+                if (!currentDisponible) return;
+                const alojamientoId = selectedAlojamientoId;
+                const fechaInicio = $('#modalFechaInicio').val();
+                const fechaFin = $('#modalFechaFin').val();
+                const personas = $('#modalPersonas').val();
+                const lavanderia = $('#lavanderia').is(':checked');
+                $.get('/Reservas/CalcularTarifa', {
+                    alojamientoId: alojamientoId,
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin,
+                    personas: personas,
+                    lavanderia: lavanderia
+                }, function (response) {
+                    if (response.success) {
+                        $('#totalPagar').val('$' + response.total.toLocaleString());
+                        $('#precioDetalle').text(`${response.noches} noches - Lavandería: $${response.lavanderiaPrecio.toLocaleString()}`);
+                    } else {
+                        $('#precioDetalle').text('Error: ' + response.message);
+                    }
+                }).fail(() => $('#precioDetalle').text('Error al calcular precio.'));
+            }
+
+            $('#lavanderia, #numHabitaciones').on('change', function () {
+                if (currentDisponible) calcularPrecio();
+            });
+
+            $('#modalFechaInicio, #modalFechaFin, #modalPersonas').on('change', function () {
+                verificarDisponibilidad();
+            });
+
+            $('#confirmarReservaBtn').click(function () {
+                if (!currentDisponible) {
+                    alert('El alojamiento no está disponible.');
+                    return;
+                }
+                const numHabs = parseInt($('#numHabitaciones').val(), 10);
+                if (isNaN(numHabs) || numHabs < 1 || numHabs > currentMaxHabitaciones) {
+                    alert(`Debe elegir entre 1 y ${currentMaxHabitaciones} habitaciones.`);
+                    return;
+                }
+                $('#reservaForm').submit();
+            });
+        });
+    </script>
+}

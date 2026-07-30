@@ -1,0 +1,103 @@
+@using ReservasFondoXYZ.Common.DTOs
+@model List<SedeDto>
+@{
+    ViewData["Title"] = "Sedes Recreativas y Apartamentos";
+}
+
+<style>
+    .card-sede {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        height: 100%;
+    }
+    .card-sede:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.1);
+    }
+    .card-img-top {
+        height: 180px;
+        object-fit: cover;
+    }
+    .badge-tipo {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #0d6efd;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+    }
+    .btn-seleccionar {
+        border-radius: 2rem;
+        padding: 0.4rem 1rem;
+    }
+    .header-buscar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .btn-buscar {
+        background: #28a745;
+        color: white;
+        border-radius: 2rem;
+        padding: 0.5rem 1.5rem;
+    }
+    @@media (max-width: 768px) {
+        .header-buscar {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Encabezado con botón Buscar -->
+    <div class="header-buscar">
+        <div>
+            <h1 class="display-5">SISTEMA DE RESERVAS</h1>
+            <h2 class="text-muted">Sedes Recreativas y Apartamentos</h2>
+        </div>
+        <a asp-action="Buscar" asp-controller="Reservas" class="btn btn-buscar btn-lg">
+            <i class="bi bi-search"></i> Buscar disponibilidad
+        </a>
+    </div>
+    <hr />
+
+    <!-- Cards de sedes (grid responsivo) -->
+    <div class="row g-4">
+        @foreach (var sede in Model)
+        {
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <div class="card card-sede shadow-sm">
+                    <!-- Imagen de placeholder (puedes reemplazar por imágenes reales) -->
+                    <img src="https://picsum.photos/id/101/400/200" class="card-img-top" alt="@sede.Nombre">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title mb-0">@sede.Nombre</h5>
+                            <span class="badge bg-secondary">@sede.Tipo</span>
+                        </div>
+                        <p class="card-text mt-2 text-muted">
+                            <i class="bi bi-geo-alt-fill"></i> @sede.Ciudad
+                        </p>
+                        <p class="card-text">@sede.Descripcion</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-building"></i> Sede
+                            </small>
+                            <a asp-controller="Sede" asp-action="GetSedeId" asp-route-id="@sede.Id"
+                               class="btn btn-sm btn-outline-success btn-seleccionar">
+                                <i class="bi bi-check-circle"></i> Seleccionar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

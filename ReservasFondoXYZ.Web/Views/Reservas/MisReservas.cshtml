@@ -1,0 +1,152 @@
+@using ReservasFondoXYZ.Common.DTOs
+@model List<ReservaDto>
+@{
+    ViewData["Title"] = "Mis Reservas";
+}
+<style>
+    .card-reserva {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+    .card-reserva:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+    }
+    .estado-badge {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 2rem;
+    }
+    .btn-accion {
+        border-radius: 2rem;
+        padding: 0.3rem 0.8rem;
+        font-size: 0.8rem;
+    }
+    .fechas {
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 0.5rem;
+        text-align: center;
+    }
+    .info-icon {
+        width: 35px;
+        text-align: center;
+        color: #0d6efd;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Mis Reservas</h3>
+        </div>
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info">No tiene reservas registradas.</div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var reserva in Model)
+                    {
+                        <div class="col-12">
+                            <div class="card card-reserva shadow-sm">
+                                <div class="row g-0">
+                                    <!-- Columna izquierda: información principal -->
+                                    <div class="col-md-8">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-building fs-4 me-2 text-primary"></i>
+                                                <h5 class="card-title mb-0">@reserva.SedeNombre - @reserva.Ubicacion - @reserva.AlojamientoNombre</h5>
+                                            </div>
+                                            <div class="row mt-3">
+                                                <div class="col-md-6">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-calendar-check info-icon"></i>
+                                                        <div class="fechas flex-grow-1">
+                                                            <strong>@reserva.FechaLlegada.ToString("dd/MM/yyyy")</strong> → <strong>@reserva.FechaSalida.ToString("dd/MM/yyyy")</strong><br />
+                                                            <small class="text-muted">@((reserva.FechaSalida.DayNumber - reserva.FechaLlegada.DayNumber)) noches</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-people info-icon"></i>
+                                                        <span><strong>@reserva.NumeroPersonas</strong> personas &nbsp;|&nbsp;</span>
+                                                        <i class="bi bi-door-closed info-icon ms-2"></i>
+                                                        <span><strong>@reserva.NumeroHabitaciones</strong> habitaciones</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="bi bi-cash-stack info-icon"></i>
+                                                        <span><strong>Total:</strong> @reserva.Total.ToString("C")</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Columna derecha: estado y acciones -->
+                                    <div class="col-md-4 bg-light d-flex flex-column justify-content-center align-items-center p-3">
+                                        <div class="mb-2">
+                                            @if (reserva.Estado == "Pendiente")
+                                            {
+                                                <span class="badge bg-warning text-dark estado-badge"><i class="bi bi-clock-history"></i> Pendiente</span>
+                                            }
+                                            else if (reserva.Estado == "Confirmada")
+                                            {
+                                                <span class="badge bg-success estado-badge"><i class="bi bi-check-circle"></i> Confirmada</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger estado-badge"><i class="bi bi-x-circle"></i> Cancelada</span>
+                                            }
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                            <a asp-action="Detalle" asp-route-id="@reserva.Id" class="btn btn-sm btn-outline-info btn-accion">
+                                                <i class="bi bi-eye"></i> Ver detalle
+                                            </a>
+                                            @if (reserva.Estado == "Pendiente")
+                                            {
+                                                <form asp-action="Cancelar" asp-route-id="@reserva.Id" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro de cancelar esta reserva?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-accion">
+                                                        <i class="bi bi-trash"></i> Cancelar
+                                                    </button>
+                                                </form>
+                                                <form asp-action="PagarReserva" asp-route-id="@reserva.Id" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro de proceder con el pago?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-success btn-accion">
+                                                        <i class="bi bi-credit-card"></i> Pagar
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

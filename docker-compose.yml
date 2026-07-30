@@ -1,0 +1,73 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_reservas
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Reservas2024!
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "SA", "-P", "Reservas2024!", "-C", "-Q", "SELECT 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  init-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ./database:/scripts
+    environment:
+      - SA_PASSWORD=Reservas2024!
+    command: >
+      sh -c "
+      echo 'Esperando SQL Server...';
+      /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U SA -P 'Reservas2024!' -C -Q 'SELECT 1' &> /dev/null;
+      while [ $$? -ne 0 ]; do
+        sleep 2;
+        /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U SA -P 'Reservas2024!' -C -Q 'SELECT 1' &> /dev/null;
+      done;
+      echo 'Ejecutando script...';
+      /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U SA -P 'Reservas2024!' -C -d master -i /scripts/ReservasFondoXYZ_Full.sql;
+      if [ $$? -eq 0 ]; then
+        echo '✅ Script ejecutado exitosamente.';
+      else
+        echo '❌ Error al ejecutar el script.';
+        exit 1;
+      fi
+      "
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: ReservasFondoXYZ.Web/Dockerfile
+    container_name: reservas_web
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+      - "8443:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=ReservasFondoXYZ;User Id=SA;Password=Reservas2024!;TrustServerCertificate=True;MultipleActiveResultSets=true
+      # variables SMTP 
+      - SmtpSettings__Host=smtp.gmail.com
+      - SmtpSettings__Port=587
+      - SmtpSettings__Name=Reservas FondoXYZ
+      - SmtpSettings__Email=dvnber10@gmail.com
+      - SmtpSettings__Password=rzzt tffx qmou ooke
+    restart: unless-stopped
+
+volumes:
+  sql_data:

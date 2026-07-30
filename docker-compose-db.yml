@@ -1,0 +1,49 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_reservas
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Reservas2024!
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "SA", "-P", "Reservas2024!", "-C", "-Q", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  init-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ./database:/scripts
+    environment:
+      - SA_PASSWORD=Reservas2024!
+    command: >
+      sh -c "
+      echo 'Esperando conexión a SQL Server...';
+      until /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U SA -P 'Reservas2024!' -C -Q 'SELECT 1' &> /dev/null; do
+        echo 'SQL Server no está listo - reintentando en 2 segundos...';
+        sleep 2;
+      done;
+      echo 'SQL Server listo. Ejecutando script...';
+      /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U SA -P 'Reservas2024!' -C -d master -i /scripts/ReservasFondoXYZ_Full.sql;
+      if [ $$? -eq 0 ]; then
+        echo '✅ Script ejecutado exitosamente.';
+      else
+        echo '❌ Error al ejecutar el script.';
+        exit 1;
+      fi
+      "
+    restart: "no"
+
+volumes:
+  sql_data:

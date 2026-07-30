@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ReservasFondoXYZ.Business/ReservasFondoXYZ.Business.csproj" />
+  <Project Path="ReservasFondoXYZ.Common/ReservasFondoXYZ.Common.csproj" />
+  <Project Path="ReservasFondoXYZ.Data/ReservasFondoXYZ.Data.csproj" />
+  <Project Path="ReservasFondoXYZ.Web/ReservasFondoXYZ.Web.csproj" />
+</Solution>

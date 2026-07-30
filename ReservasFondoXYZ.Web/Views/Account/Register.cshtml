@@ -1,0 +1,207 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Registro de Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .register-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 1rem;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .register-header {
+        background: #0d6efd;
+        color: white;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .btn-enviar {
+        background: #198754;
+        color: white;
+        width: 100%;
+        padding: 0.75rem;
+        font-size: 1.2rem;
+    }
+
+    .btn-cancelar {
+        width: 100%;
+        padding: 0.75rem;
+    }
+
+    .asterisk {
+        color: red;
+    }
+</style>
+
+<div class="register-container">
+    <div class="register-header">
+        <h2>Registro Nuevo Usuario</h2>
+        <p>Complete todos los campos para crear su cuenta</p>
+    </div>
+
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="NumeroDocumento" class="form-label">Nro Documento <span
+                        class="asterisk">*</span></label>
+                        <input asp-for="NumeroDocumento" class="form-control" placeholder="Ej: 12345678" />
+                        <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="NombreCompleto" class="form-label">Nombre Completo <span
+                            class="asterisk">*</span></label>
+                            <input asp-for="NombreCompleto" class="form-control" placeholder="Nombres y apellidos" />
+                            <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento <span
+                                class="asterisk">*</span></label>
+                                <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                                <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Celular" class="form-label">Celular <span class="asterisk">*</span></label>
+                                <input asp-for="Celular" class="form-control" placeholder="Ej: 3001234567" />
+                                <span asp-validation-for="Celular" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Email" class="form-label">Dirección Email <span class="asterisk">*</span></label>
+                                <input asp-for="Email" class="form-control" placeholder="correo@ejemplo.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Departamento" class="form-label">Departamento <span
+                                    class="asterisk">*</span></label>
+                                    <select asp-for="Departamento" class="form-control">
+                                        <option value="">SELECCIONE ...</option>
+                                        <option>Antioquia</option>
+                                        <option>Cundinamarca</option>
+                                        <option>Valle del Cauca</option>
+                                        <option>Santander</option>
+                                        <!-- Agrega más según necesidad -->
+                                    </select>
+                                    <span asp-validation-for="Departamento" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Municipio" class="form-label">Municipio <span class="asterisk">*</span></label>
+                                    <select asp-for="Municipio" class="form-control">
+                                        <option value="">SELECCIONE ...</option>
+                                        <!-- Estos se pueden cargar dinámicamente con JS según el departamento -->
+                                        <option>Medellín</option>
+                                        <option>Bogotá</option>
+                                        <option>Cali</option>
+                                        <option>Bucaramanga</option>
+                                    </select>
+                                    <span asp-validation-for="Municipio" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Barrio" class="form-label">Barrio <span class="asterisk">*</span></label>
+                                    <input asp-for="Barrio" class="form-control" placeholder="Barrio" />
+                                    <span asp-validation-for="Barrio" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="DireccionResidencia" class="form-label">Dirección Residencia <span
+                                        class="asterisk">*</span></label>
+                                        <input asp-for="DireccionResidencia" class="form-control" placeholder="Calle, número, etc." />
+                                        <span asp-validation-for="DireccionResidencia" class="text-danger"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label asp-for="TelefonoResidencia" class="form-label">Teléfono Residencia</label>
+                                        <input asp-for="TelefonoResidencia" class="form-control" placeholder="Opcional" data-val="false" />
+                                        <span asp-validation-for="TelefonoResidencia" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="PreguntaSecreta" class="form-label">Pregunta Secreta <span
+                                            class="asterisk">*</span></label>
+                                            <select asp-for="PreguntaSecreta" class="form-control">
+                                                <option value="">SELECCIONE UNA PREGUNTA...</option>
+                                                <option>¿Nombre de tu primera mascota?</option>
+                                                <option>¿Lugar de nacimiento de tu madre?</option>
+                                                <option>¿Tu color favorito?</option>
+                                                <option>¿Primer vehículo?</option>
+                                            </select>
+                                            <span asp-validation-for="PreguntaSecreta" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label asp-for="RespuestaSecreta" class="form-label">Respuesta Secreta <span
+                                                class="asterisk">*</span></label>
+                                                <input asp-for="RespuestaSecreta" class="form-control" placeholder="Su respuesta" />
+                                                <small class="form-text text-muted">Esta respuesta se utilizará para la recuperación de la
+                                                    clave</small>
+                                                    <span asp-validation-for="RespuestaSecreta" class="text-danger"></span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <div class="form-check">
+                                                        <input asp-for="AutorizaEmail" class="form-check-input" />
+                                                        <label asp-for="AutorizaEmail" class="form-check-label">¿Autoriza el envío de información al
+                                                            correo?</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input asp-for="AutorizaCelular" class="form-check-input" />
+                                                            <label asp-for="AutorizaCelular" class="form-check-label">¿Autoriza el envío de información al
+                                                                celular?</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <hr />
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="form-group">
+                                                            <label asp-for="Password" class="form-label">Clave <span class="asterisk">*</span></label>
+                                                            <input asp-for="Password" class="form-control" type="password" />
+                                                            <small class="form-text text-muted">La clave solo debe contener 4 números</small>
+                                                            <span asp-validation-for="Password" class="text-danger"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="form-group">
+                                                            <label asp-for="ConfirmPassword" class="form-label">Confirmar Clave <span
+                                                                class="asterisk">*</span></label>
+                                                                <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                                                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mt-4">
+                                                        <div class="col-md-6">
+                                                            <button type="submit" class="btn btn-enviar">Enviar</button>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <a asp-action="Login" class="btn btn-secondary btn-cancelar">Cancelar</a>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            @section Scripts {
+                                                <partial name="_ValidationScriptsPartial" />
+                                                <script>
+                                                    // Aquí podrías agregar JavaScript para cargar municipios dinámicamente según el departamento seleccionado
+                                                    // o para validar que la clave solo contenga 4 números antes de enviar el formulario.
+                                                </script>
+                                            }
